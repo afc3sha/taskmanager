@@ -1,6 +1,7 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 import './assets/base.css'
+import { initializeApp } from 'firebase/app'
 
 import App from './App.vue'
 import router from './router'
@@ -11,7 +12,9 @@ import 'primeicons/primeicons.css'
 
 import Button from 'primevue/button'
 import Menu from 'primevue/menu'
+import { firebaseConfig } from '@/services/api.ts'
 
+initializeApp(firebaseConfig);
 
 const app = createApp(App)
 app.use(PrimeVue, {

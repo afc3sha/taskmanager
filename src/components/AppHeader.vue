@@ -5,47 +5,37 @@ import { useUserStore } from '@/stores/user.ts'
 import router from '@/router'
 const userStore = useUserStore()
 
-const onSignOut = async () => {
-  userStore.signOut()
-  await router.push('/')
-}
 interface IMenuItems {
-  label?: string
-  icon?: string
-  path?: string
-  show?: ComputedRef<boolean>
-  separator?: boolean
-  command?: () => void | Promise<void>
+  label: string
+  icon: string
+  path: string
+  show: ComputedRef<boolean>
 }
 const menu = ref()
 const items = ref<IMenuItems[]>([
   {
     label: 'Add new task',
     icon: 'pi pi-plus',
-    path: '/new-task',
+    path: '/',
     show: computed((): boolean => !!userStore.userId),
   },
   {
     label: 'My tasks',
     icon: 'pi pi-calendar',
-    path: '/my-tasks',
-    show: computed((): boolean => !!userStore.userId),
-  },
-  {
-    separator: true,
+    path: '/list',
     show: computed((): boolean => !!userStore.userId),
   },
   {
     label: 'Sign Up',
     icon: 'pi pi-user-plus',
-    path: '/sign-up',
+    path: '/auth',
     show: computed((): boolean => !userStore.userId),
   },
   {
-    label: 'Log In',
-    icon: 'pi pi-sign-in',
-    path: '/log-in',
-    show: computed((): boolean => !userStore.userId),
+    label: 'Statistics',
+    icon: 'pi pi-chart-pie',
+    path: '/statistics',
+    show: computed((): boolean => !!userStore.userId),
   },
   {
     label: 'Settings',
@@ -53,22 +43,7 @@ const items = ref<IMenuItems[]>([
     path: '/settings',
     show: computed((): boolean => !!userStore.userId),
   },
-  {
-    label: 'Sign Out',
-    icon: 'pi pi-sign-out',
-    show: computed((): boolean => !!userStore.userId),
-    command: () => onSignOut(),
-  },
-  {
-    label: 'About',
-    icon: 'pi pi-question',
-    path: '/about',
-  },
 ])
-
-const visibleItems = computed(() =>
-  items.value.filter((item) => item.show === undefined || unref(item.show)),
-)
 
 const toggleMenu = (event: Event) => {
   menu.value.toggle(event)
@@ -87,7 +62,23 @@ const toggleMenu = (event: Event) => {
           aria-controls="overlay_menu"
           :size="'large'"
         />
-        <Menu ref="menu" id="overlay_menu" :model="visibleItems" :popup="true" />
+        <Menu ref="menu" class="menu" id="overlay_menu" :model="items" :popup="true">
+          <template #item="{ item, props }">
+            <template v-if="item.show">
+              <router-link :to="item.path" v-bind="props.action">
+                <span :class="item.icon" class="p-menuitem-icon" />
+                <span class="ml-2">{{ item.label }}</span>
+              </router-link>
+            </template>
+          </template>
+
+          <template #end>
+            <span v-if="userStore.userId" @click="userStore.userId=''" class="menu-exit">
+              <span class="pi pi-sign-out p-menuitem-icon"></span>
+              <span class="ml-2">Выход</span>
+            </span>
+          </template>
+        </Menu>
       </div>
     </div>
   </header>
@@ -106,5 +97,11 @@ const toggleMenu = (event: Event) => {
 .header-label {
   align-self: center;
   font-size: 1.5rem;
+}
+.menu {
+  margin: 30px 0;
+}
+.menu-exit{
+  margin: 30px
 }
 </style>
